@@ -1629,12 +1629,7 @@ class GshViewModel extends ChangeNotifier implements DocumentHost {
       if (_sessions[session.id] != session) return;
       final paneId = leafOfTab(session.projectId, session.id);
       if (paneId == null) return;
-      _closeTabIn(
-        session.projectId,
-        paneId,
-        session.id,
-        disposeAfterFrame: true,
-      );
+      _closeTabIn(session.projectId, paneId, session.id);
     };
   }
 
@@ -5755,17 +5750,9 @@ class GshViewModel extends ChangeNotifier implements DocumentHost {
   /// pode terminar (e levar a aba junto) enquanto o usuário está em outro
   /// workspace, e a aba precisa sumir lá também.
   ///
-  /// Com [disposeAfterFrame], a sessão só é destruída depois do frame que tira
-  /// a aba da tela. É o que um fechamento disparado pelo **próprio processo**
-  /// (o `:q` do Neovim) precisa: a view ainda está montada neste turno e o
-  /// resto da digitação em trânsito cairia num controller de terminal já
-  /// descartado (`Bad state: TerminalController is disposed`).
-  void _closeTabIn(
-    String projectId,
-    String paneId,
-    String tabId, {
-    bool disposeAfterFrame = false,
-  }) {
+  /// A sessão só é destruída depois do frame que tira a aba da tela. Até lá,
+  /// o Flutter ainda pode anexar a view do terminal ao controller antigo.
+  void _closeTabIn(String projectId, String paneId, String tabId) {
     final tree = _trees[projectId];
     if (tree == null) return;
     final leaf = findLeaf(tree, paneId);
@@ -5794,11 +5781,7 @@ class GshViewModel extends ChangeNotifier implements DocumentHost {
         (p) => p.copyWith(tabs: tabs, active: active),
       );
     }
-    if (disposeAfterFrame) {
-      unawaited(_disposeSessionAfterFrame(tabId));
-    } else {
-      _disposeSession(tabId);
-    }
+    unawaited(_disposeSessionAfterFrame(tabId));
     _ensureFocusValid(projectId);
     notifyListeners();
     // `notifyListeners` só agenda a gravação do workspace selecionado.
@@ -5859,7 +5842,7 @@ class GshViewModel extends ChangeNotifier implements DocumentHost {
         ),
       ),
     );
-    _disposeSession(tabId);
+    unawaited(_disposeSessionAfterFrame(tabId));
     _ensureFocusValid();
     _scheduleSave(projectId);
     notifyListeners();
@@ -5885,7 +5868,7 @@ class GshViewModel extends ChangeNotifier implements DocumentHost {
       _setActiveTree(removeLeaf(tree, paneId));
     }
     for (final id in ids) {
-      _disposeSession(id);
+      unawaited(_disposeSessionAfterFrame(id));
     }
     _ensureFocusValid();
     notifyListeners();
@@ -6133,7 +6116,7 @@ class GshViewModel extends ChangeNotifier implements DocumentHost {
       if (_sessions[t.id] != t) return;
       final paneId = leafOfTab(projectId, t.id);
       if (paneId == null) return;
-      _closeTabIn(projectId, paneId, t.id, disposeAfterFrame: true);
+      _closeTabIn(projectId, paneId, t.id);
     };
     // Restauração: re-arma a trava de nome sem notificar (aba ainda não montada).
     if (manualLabel != null) t.restoreManualLabel(manualLabel);

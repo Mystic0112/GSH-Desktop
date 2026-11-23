@@ -37,12 +37,15 @@ class SessionNotificationsController extends ChangeNotifier {
   // ---- preferências (espelham AppSettings) ---------------------------------
 
   bool _enabled = true;
+  bool _islandAvailable = false;
   Map<SoundEvent, bool> _events = const <SoundEvent, bool>{};
   Map<SoundEvent, String> _overrides = const <SoundEvent, String>{};
   Map<SoundEvent, bool> _onActiveTab = const <SoundEvent, bool>{};
   double _volume = 50;
 
   set notificationsEnabled(bool value) => _enabled = value;
+
+  set islandAvailable(bool value) => _islandAvailable = value;
 
   void setSoundPrefs({
     required Map<SoundEvent, bool> events,
@@ -83,6 +86,12 @@ class SessionNotificationsController extends ChangeNotifier {
     final isActiveTab = _markUnseenIfHidden(s);
 
     if (!_windowFocused) {
+      // A ilha é uma superfície layer-shell independente; ela já mostra os
+      // estados e pedidos. Só usa a notificação nativa quando não abriu.
+      if (_islandAvailable) {
+        await _play(event);
+        return;
+      }
       // Janela em outro app → notificação do SO (tem som próprio).
       if (!_enabled) return;
       if (actionRequired && (hasPendingAsk?.call(s.id) ?? false)) return;
@@ -119,7 +128,9 @@ class SessionNotificationsController extends ChangeNotifier {
     required String detail,
     required bool canAlways,
   }) async {
-    if (_windowFocused) return _play(SoundEvent.actionRequired);
+    if (_windowFocused || _islandAvailable) {
+      return _play(SoundEvent.actionRequired);
+    }
     if (!_enabled) return;
     await _notifier.permissionAsk(
       key: 'ask:$askId',
@@ -141,7 +152,7 @@ class SessionNotificationsController extends ChangeNotifier {
   /// quando **é** a ativa (o chamador decide o som).
   bool _markUnseenIfHidden(PaneItem s) {
     final isActiveTab = s.id == focusedTabId?.call();
-    if (!isActiveTab && !s.unseenFinish) {
+    if ((!isActiveTab || !_windowFocused) && !s.unseenFinish) {
       s.markUnseen();
       notifyListeners();
     }

@@ -1717,7 +1717,7 @@
         "browser": "Built-in browser",
         "browserDesc": "\"Browser\" tab in the pane menu (where the platform has an inline webview).",
         "agentIsland": "Agent island",
-        "agentIslandDesc": "Pill at the top of the window with the gorilla: who is working, who is waiting for you, and permission requests you can answer right there.",
+        "agentIslandDesc": "Pill in the GSH toolbar and, on Linux with layer-shell support, over other windows too. Turn it off to hide it in both places.",
         "skillsMoved": "Skills moved to "
       },
       "designSystems": {

@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart' as rendering;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart';
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:gsh_desktop/app/core/data/diagnostics/diagnostics_log.dart';
 import 'package:gsh_desktop/app/core/domain/entities/harness.dart';
 import 'package:gsh_desktop/app/core/ui/themes/themes.dart';
 import 'package:gsh_desktop/app/core/ui/widgets/hover_tap.dart';
@@ -17,6 +18,7 @@ import 'package:gsh_desktop/app/gsh/ui/session/pane_item.dart';
 import 'package:gsh_desktop/app/gsh/ui/session/terminal_session.dart';
 import 'package:gsh_desktop/app/gsh/ui/viewmodels/chat_viewmodel.dart';
 import 'package:gsh_desktop/app/gsh/ui/viewmodels/gsh_viewmodel.dart';
+import 'package:gsh_desktop/app/gsh/ui/viewmodels/session_notifications_controller.dart';
 import 'package:gsh_desktop/app/gsh/ui/widgets/agent_island_panel.dart';
 import 'package:gsh_desktop/app/gsh/ui/widgets/island_gorilla.dart';
 import 'package:gsh_desktop/i18n/strings.g.dart';
@@ -76,6 +78,8 @@ class AgentIsland extends StatefulWidget {
 class _AgentIslandState extends State<AgentIsland> {
   late final GshViewModel _vm = context.read<GshViewModel>();
   late final ChatViewModel _chats = context.read<ChatViewModel>();
+  late final SessionNotificationsController _notifications = context
+      .read<SessionNotificationsController>();
   List<Listenable> _watched = const [];
   List<IslandAgent> _agents = const [];
   List<AgentPermissionAsk> _asks = const [];
@@ -85,6 +89,7 @@ class _AgentIslandState extends State<AgentIsland> {
   @override
   void initState() {
     super.initState();
+    _notifications.islandAvailable = false;
     _vm.addListener(_sync);
     _rewatch();
     _agents = _collect();
@@ -100,6 +105,7 @@ class _AgentIslandState extends State<AgentIsland> {
   @override
   void dispose() {
     if (Platform.isLinux) {
+      _notifications.islandAvailable = false;
       islandWindowChannel.setMethodCallHandler(null);
       unawaited(_hideFloating());
     }
@@ -138,16 +144,36 @@ class _AgentIslandState extends State<AgentIsland> {
   Future<void> _pushFloating() async {
     if (!_floatingAvailable) return;
     try {
-      _floatingAvailable =
+      final available =
           await islandWindowChannel.invokeMethod<bool>(
             'update',
             encodeIslandSnapshot(_agents, _asks),
           ) ??
           false;
+      if (!mounted) return;
+      _floatingAvailable = available;
+      _notifications.islandAvailable = available;
+      if (!available) {
+        DiagnosticsLog.instance.warn(
+          'agent-island',
+          'native layer-shell update returned unavailable',
+        );
+      }
     } on MissingPluginException {
       _floatingAvailable = false;
-    } on PlatformException {
+      if (mounted) _notifications.islandAvailable = false;
+      DiagnosticsLog.instance.warn(
+        'agent-island',
+        'native layer-shell method channel is missing',
+      );
+    } on PlatformException catch (error) {
       _floatingAvailable = false;
+      if (mounted) _notifications.islandAvailable = false;
+      DiagnosticsLog.instance.warn(
+        'agent-island',
+        'native layer-shell update failed',
+        error: error,
+      );
     }
   }
 
@@ -269,10 +295,7 @@ class IslandHorizontalCenter extends SingleChildRenderObjectWidget {
       _RenderIslandHorizontalCenter(centerOffset);
 
   @override
-  void updateRenderObject(
-    BuildContext context,
-    RenderObject renderObject,
-  ) {
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
     (renderObject as _RenderIslandHorizontalCenter).centerOffset = centerOffset;
   }
 }

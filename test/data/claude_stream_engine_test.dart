@@ -156,8 +156,13 @@ class _FakeFactory implements ChatEngineFactory {
     required String cwd,
     required String sessionId,
   }) async => past;
+  int probes = 0;
+  ChatAccountProbe? probeResult;
   @override
-  Future<ChatAccountProbe?> probe({bool fresh = false}) async => null;
+  Future<ChatAccountProbe?> probe({bool fresh = false}) async {
+    probes++;
+    return probeResult;
+  }
 
   @override
   Future<ChatEngine> start({
@@ -693,5 +698,60 @@ void main() {
       expect(chat.busy, isTrue);
       expect(chat.items.last, isA<ChatPeerItem>());
     });
+
+    test(
+      'rate limit (is_api_error_message + result) encerra o turno e mostra um único aviso de erro',
+      () async {
+        final f = _FakeFactory()
+          ..probeResult = const ChatAccountProbe(
+            models: [ChatModelOption(value: 'default', displayName: 'Opus')],
+          );
+        final chat = ChatController(f, cwd: '/repo');
+        await chat.refreshAccount();
+        expect(f.probes, 1);
+
+        await chat.send('oi');
+        expect(chat.busy, isTrue);
+
+        f.engine.emit({
+          'type': 'assistant',
+          'is_api_error_message': true,
+          'error': 'rate_limit',
+          'session_id': 's-1',
+          'message': {
+            'model': '<synthetic>',
+            'stop_reason': 'stop_sequence',
+            'content': [
+              {
+                'type': 'text',
+                'text':
+                    "You've hit your limit · resets 5pm (America/Sao_Paulo)",
+              },
+            ],
+          },
+        });
+        f.engine.emit({
+          'type': 'result',
+          'subtype': 'success',
+          'is_error': true,
+          'result': "You've hit your limit · resets 5pm (America/Sao_Paulo)",
+          'session_id': 's-1',
+        });
+        await Future<void>.delayed(Duration.zero);
+
+        expect(chat.busy, isFalse);
+        expect(chat.items.whereType<ChatAssistantItem>(), isEmpty);
+        final notices = chat.items.whereType<ChatNoticeItem>().toList();
+        expect(notices.length, 1);
+        expect(notices.single.kind, ChatNoticeKind.turnFailed);
+        expect(
+          notices.single.detail,
+          "You've hit your limit · resets 5pm (America/Sao_Paulo)",
+        );
+        // Com modelos já carregados e motor ativo, o fim do turno não dispara
+        // novo probe `claude -p`.
+        expect(f.probes, 1);
+      },
+    );
   });
 }

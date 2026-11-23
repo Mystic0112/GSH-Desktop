@@ -96,6 +96,9 @@ class ClaudeCliInfoSource implements ClaudeInfoSource {
         await _exe,
         const [
           '-p',
+          '--no-session-persistence',
+          '--settings',
+          '{"disableAllHooks":true}',
           '--input-format',
           'stream-json',
           '--output-format',

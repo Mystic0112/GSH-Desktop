@@ -266,4 +266,32 @@ void main() {
       expect((lead.isTeammate, lead.parentId), (false, null));
     },
   );
+
+  test(
+    'rate limit (isApiErrorMessage / stop_sequence) deixa a sessão em done/idle e não presa em thinking',
+    () async {
+      write('rateLimited', [
+        {
+          'type': 'user',
+          'timestamp': _ts(now),
+          'cwd': '/repo',
+          'message': {'role': 'user', 'content': 'oi'},
+        },
+        {
+          ..._assistant(
+            'err-1',
+            [
+              {'type': 'text', 'text': "You've hit your limit"},
+            ],
+            now,
+            stop: 'stop_sequence',
+          ),
+          'isApiErrorMessage': true,
+          'error': 'rate_limit',
+        },
+      ]);
+      final loop = (await scan())['rateLimited']!;
+      expect(loop.activity, FarmActivity.idle);
+    },
+  );
 }

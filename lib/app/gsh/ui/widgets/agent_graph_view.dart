@@ -41,7 +41,7 @@ class _AgentGraphViewState extends State<AgentGraphView>
     with SingleTickerProviderStateMixin {
   final _transform = TransformationController();
   final _clock = Stopwatch()..start();
-  late final Ticker _ticker = createTicker((_) => _prunePulses());
+  Ticker? _ticker;
   late final GshViewModel _vm = context.read<GshViewModel>();
   final _pulses = <({String from, String to, Duration start})>[];
   AgentMessage? _lastSeen;
@@ -65,7 +65,7 @@ class _AgentGraphViewState extends State<AgentGraphView>
   @override
   void dispose() {
     _vm.agentMessages.removeListener(_onMessages);
-    _ticker.dispose();
+    _ticker?.dispose();
     _transform.dispose();
     super.dispose();
   }
@@ -81,12 +81,13 @@ class _AgentGraphViewState extends State<AgentGraphView>
     for (final m in fresh) {
       _pulses.add((from: m.fromTabId, to: m.toTabId, start: _clock.elapsed));
     }
-    if (!_ticker.isActive) _ticker.start();
+    final ticker = _ticker ??= createTicker((_) => _prunePulses());
+    if (!ticker.isActive) ticker.start();
   }
 
   void _prunePulses() {
     _pulses.removeWhere((p) => _clock.elapsed - p.start > kCablePulse);
-    if (_pulses.isEmpty) _ticker.stop();
+    if (_pulses.isEmpty) _ticker?.stop();
     setState(() {});
   }
 

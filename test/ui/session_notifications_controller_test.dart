@@ -126,6 +126,25 @@ void main() {
     tab.dispose();
   });
 
+  test('ilha ativa substitui banner nativo mesmo na aba focada', () async {
+    final activity = WindowActivityController()..blur();
+    final notifier = _FakeNotifier();
+    final controller = SessionNotificationsController(notifier, activity)
+      ..focusedTabId = (() => 'tab')
+      ..islandAvailable = true;
+    final tab = _FakePane('tab');
+
+    await controller.turnFinished(tab);
+
+    expect(tab.unseenFinish, isTrue);
+    expect(notifier.finished, 0);
+    expect(notifier.played, 1);
+
+    controller.dispose();
+    activity.dispose();
+    tab.dispose();
+  });
+
   test(
     'pedido de permissão: botões só com a janela fora; some ao decidir',
     () async {
@@ -156,6 +175,16 @@ void main() {
       );
       expect(notifier.asked, ['ask:p1']);
       expect(notifier.played, 1);
+
+      controller.islandAvailable = true;
+      await controller.permissionAsked(
+        askId: 'p3',
+        tab: tab,
+        detail: 'Bash · pwd',
+        canAlways: false,
+      );
+      expect(notifier.asked, ['ask:p1']);
+      expect(notifier.played, 2);
       controller.dispose();
       activity.dispose();
       tab.dispose();

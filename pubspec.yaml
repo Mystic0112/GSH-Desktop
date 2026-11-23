@@ -142,10 +142,11 @@ dependencies:
     path: plugins/gsh_pty
 
   # Motor VT alternativo baseado no Ghostty. `libghostty` fornece os bindings
-  # nativos e `flterm` a view Flutter oficial do mesmo repositório. Pins exatos:
-  # ambos são pré-1.0 e mudam API em releases menores.
+  # nativos e `flterm` a view Flutter oficial do mesmo repositório. A view
+  # fica local para corrigir a reativação ao mover abas entre panes.
   libghostty: 0.0.11
-  flterm: 0.0.4
+  flterm:
+    path: packages/flterm
 
   # Wave 2 — viewer de arquivo: renderiza SVG no pane (PNG/JPEG via Image.file).
   flutter_svg: ^2.0.10
@@ -399,13 +400,8 @@ dependency_overrides:
   # asset (.dart_tool/hooks_runner, build/native_assets) precisa ser invalidado,
   # senao a dylib velha crasha o processo (exit -10) ao carregar os bindings novos.
   #
-  # Quando sair release do flterm com o refactor + nosso patch de iOS (ou o
-  # patch for merjado upstream), trocar por versoes do pub.dev e remover os git.
-  flterm:
-    git:
-      url: https://github.com/jacobaraujo7/libghostty.git
-      ref: gsh-pin-flterm-upstream-2026-10d
-      path: packages/flterm
+  # Quando sair release do libghostty com os patches de iOS, trocar pelo
+  # pub.dev e remover o pin git.
   libghostty:
     git:
       url: https://github.com/jacobaraujo7/libghostty.git

@@ -299,6 +299,7 @@ class ChatController extends ChangeNotifier {
   int contextTokens = 0;
   int contextWindow = 0;
   DateTime? _usageAt;
+  Future<void>? _refreshing;
 
   /// Link do Remote Control quando a sessão já nasce nele (motor CLI).
   String? remoteControlUrl;
@@ -326,19 +327,26 @@ class ChatController extends ChangeNotifier {
 
   /// Modelos e uso: com motor no ar pergunta a ele; senão, à conta. Uso fica
   /// guardado 30 s (o [fresh] força — o usuário abriu o painel de uso).
-  Future<void> refreshAccount({bool fresh = false}) async {
+  Future<void> refreshAccount({bool fresh = false}) {
     final at = _usageAt;
     if (!fresh &&
         models.isNotEmpty &&
         at != null &&
         DateTime.now().difference(at) < const Duration(seconds: 30)) {
-      return;
+      return _refreshing ?? Future.value();
     }
+    if (!fresh && _refreshing != null) return _refreshing!;
+    return _refreshing = _doRefreshAccount(
+      fresh: fresh,
+    ).whenComplete(() => _refreshing = null);
+  }
+
+  Future<void> _doRefreshAccount({required bool fresh}) async {
     _usageAt = DateTime.now();
     final fromEngine = await _engine?.planUsage();
-    final probe = fromEngine == null || models.isEmpty
-        ? await _factory.probe(fresh: fresh)
-        : null;
+    final needProbe =
+        fromEngine == null && (fresh || models.isEmpty || _engine == null);
+    final probe = needProbe ? await _factory.probe(fresh: fresh) : null;
     if (_disposed) return;
     if (models.isEmpty && probe != null) models = probe.models;
     if (commands.isEmpty && probe != null) commands = probe.commands;
@@ -636,13 +644,22 @@ class ChatController extends ChangeNotifier {
         :final costUsd,
       ):
         busy = false;
-        this.sessionId = sessionId;
-        // O transcript já existe: grava o nome dado antes (ou durante o turno).
-        unawaited(_writeTitle());
+        if (sessionId.isNotEmpty) this.sessionId = sessionId;
         if (costUsd != null) this.costUsd += costUsd;
-        // O turno gastou do plano: atualiza o indicador (com o cache de 30 s).
-        unawaited(refreshAccount());
-        if (isError) items.add(ChatNoticeItem(ChatNoticeKind.turnFailed, text));
+        if (!loadingHistory) {
+          // O transcript já existe: grava o nome dado antes (ou durante o turno).
+          unawaited(_writeTitle());
+          // O turno gastou do plano: atualiza o indicador (com o cache de 30 s).
+          unawaited(refreshAccount());
+        }
+        if (isError) {
+          final last = items.lastOrNull;
+          final dup =
+              last is ChatNoticeItem &&
+              last.kind == ChatNoticeKind.turnFailed &&
+              last.detail == text;
+          if (!dup) items.add(ChatNoticeItem(ChatNoticeKind.turnFailed, text));
+        }
       case ChatEngineFailed(:final exitCode, :final stderr):
         busy = false;
         _engine = null;

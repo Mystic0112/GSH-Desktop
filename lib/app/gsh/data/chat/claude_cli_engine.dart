@@ -288,7 +288,9 @@ class ClaudeCliEngine implements ChatEngine {
           _bridgeShown = true;
           _events.add(ChatInfo(text, warning: false));
         }
-      case 'system' when o['subtype'] == 'turn_duration':
+      case 'system'
+          when o['subtype'] == 'turn_duration' ||
+              o['subtype'] == 'stop_hook_summary':
         _turnEnd();
       case 'permission-mode':
         final mode = o['permissionMode'];
@@ -300,7 +302,10 @@ class ClaudeCliEngine implements ChatEngine {
         _onUser(o);
       case 'assistant':
         final model = (o['message'] as Map?)?['model'];
-        if (model is String && model.isNotEmpty && model != _model) {
+        if (model is String &&
+            model.isNotEmpty &&
+            !model.startsWith('<') &&
+            model != _model) {
           _model = model;
           _events.add(ChatReady(sessionId: _sid, model: model));
         }

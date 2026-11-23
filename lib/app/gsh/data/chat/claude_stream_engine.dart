@@ -92,18 +92,26 @@ class ClaudeStreamEngineFactory implements ChatEngineFactory {
 
   static ChatAccountProbe? _probe;
   static DateTime? _probeAt;
+  static Future<ChatAccountProbe?>? _inFlight;
 
   /// Modelos mudam pouco e o uso não precisa de segundo a segundo: guarda
-  /// por 1 min (o [fresh] força).
+  /// por 1 min (o [fresh] força; falha sem cache aguarda 15 s antes de tentar
+  /// de novo).
   @override
-  Future<ChatAccountProbe?> probe({bool fresh = false}) async {
+  Future<ChatAccountProbe?> probe({bool fresh = false}) {
+    final now = DateTime.now();
     final at = _probeAt;
-    if (!fresh &&
-        _probe != null &&
-        at != null &&
-        DateTime.now().difference(at) < const Duration(minutes: 1)) {
-      return _probe;
+    if (!fresh && at != null) {
+      final ttl = _probe != null
+          ? const Duration(minutes: 1)
+          : const Duration(seconds: 15);
+      if (now.difference(at) < ttl) return Future.value(_probe);
     }
+    return _inFlight ??= _runProbe().whenComplete(() => _inFlight = null);
+  }
+
+  Future<ChatAccountProbe?> _runProbe() async {
+    _probeAt = DateTime.now();
     final exe = await resolveExecutable('claude');
     final p = await probeClaudeAccount(exe, claudeEnvWithDirOnPath(exe));
     if (p != null) {
@@ -463,6 +471,19 @@ List<ChatEvent> parseClaudeStreamLine(Map<String, dynamic> o) {
     case 'assistant':
       final content = (o['message'] as Map?)?['content'];
       if (content is! List) return const [];
+      if (o['is_api_error_message'] == true || o['isApiErrorMessage'] == true) {
+        final text = _resultText(content).trim();
+        return text.isEmpty
+            ? const []
+            : [
+                ChatTurnEnd(
+                  isError: true,
+                  text: text,
+                  sessionId:
+                      (o['session_id'] ?? o['sessionId']) as String? ?? '',
+                ),
+              ];
+      }
       return [
         ?parseClaudeMessageContext(o),
         for (final c in content.whereType<Map>())

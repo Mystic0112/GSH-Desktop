@@ -43,7 +43,7 @@ enum TranscriptWidth {
 }
 
 /// Recursos do shell que o usuário pode tirar da barra (aba Recursos).
-/// `agentIsland` = a ilha de agentes no topo da janela.
+/// `agentIsland` = ilha na barra do GSH e overlay global quando suportado.
 enum AppFeature { chat, farm, agentGraph, browser, harness, agentIsland }
 
 /// Cenário da fazenda de agentes: o campo do clodfarm ou um escritório.

@@ -152,4 +152,51 @@ void main() {
       findsNWidgets(2),
     );
   });
+
+  testWidgets('moving a Ghostty tab between panes keeps its view attached', (
+    tester,
+  ) async {
+    final first = ghost.TerminalController();
+    final second = ghost.TerminalController();
+    addTearDown(first.dispose);
+    addTearDown(second.dispose);
+
+    Widget view(Iterable<ghost.TerminalController> left) {
+      final leftTabs = left.toSet();
+      Widget pane(Iterable<ghost.TerminalController> tabs) => Expanded(
+        child: Column(
+          children: [
+            for (final controller in tabs)
+              Expanded(
+                child: ghost.TerminalView(
+                  key: GlobalObjectKey(controller),
+                  controller: controller,
+                ),
+              ),
+          ],
+        ),
+      );
+      return Directionality(
+        textDirection: TextDirection.ltr,
+        child: SizedBox(
+          width: 800,
+          height: 320,
+          child: Row(
+            children: [
+              pane(leftTabs),
+              pane([first, second].where((c) => !leftTabs.contains(c))),
+            ],
+          ),
+        ),
+      );
+    }
+
+    await tester.pumpWidget(view([first]));
+    final state = tester.state(find.byKey(GlobalObjectKey(first)));
+    await tester.pumpWidget(view([]));
+    expect(tester.state(find.byKey(GlobalObjectKey(first))), same(state));
+    await tester.pumpWidget(view([first]));
+    expect(tester.state(find.byKey(GlobalObjectKey(first))), same(state));
+    expect(tester.takeException(), isNull);
+  });
 }

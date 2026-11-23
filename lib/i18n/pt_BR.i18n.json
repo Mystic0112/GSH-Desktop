@@ -1717,7 +1717,7 @@
         "browser": "Navegador embutido",
         "browserDesc": "Aba \"Navegador\" no menu da pane (onde a plataforma tem webview embutida).",
         "agentIsland": "Ilha de agentes",
-        "agentIslandDesc": "Pílula no topo da janela com o gorila: quem trabalha, quem espera por você e os pedidos de permissão, que dá para responder ali mesmo.",
+        "agentIslandDesc": "Pílula na barra do GSH e, no Linux com suporte a layer-shell, também sobre outras janelas. Desative para ocultá-la nos dois lugares.",
         "skillsMoved": "As Skills foram movidas para "
       },
       "designSystems": {

@@ -2633,7 +2633,7 @@ class _Translations$settings$page$resources$pt_BR extends Translations$settings$
 	@override String get browser => 'Navegador embutido';
 	@override String get browserDesc => 'Aba "Navegador" no menu da pane (onde a plataforma tem webview embutida).';
 	@override String get agentIsland => 'Ilha de agentes';
-	@override String get agentIslandDesc => 'Pílula no topo da janela com o gorila: quem trabalha, quem espera por você e os pedidos de permissão, que dá para responder ali mesmo.';
+	@override String get agentIslandDesc => 'Pílula na barra do GSH e, no Linux com suporte a layer-shell, também sobre outras janelas. Desative para ocultá-la nos dois lugares.';
 	@override String get skillsMoved => 'As Skills foram movidas para ';
 }
 
@@ -4228,7 +4228,7 @@ extension on TranslationsPtBr {
 			'settings.page.resources.browser' => 'Navegador embutido',
 			'settings.page.resources.browserDesc' => 'Aba "Navegador" no menu da pane (onde a plataforma tem webview embutida).',
 			'settings.page.resources.agentIsland' => 'Ilha de agentes',
-			'settings.page.resources.agentIslandDesc' => 'Pílula no topo da janela com o gorila: quem trabalha, quem espera por você e os pedidos de permissão, que dá para responder ali mesmo.',
+			'settings.page.resources.agentIslandDesc' => 'Pílula na barra do GSH e, no Linux com suporte a layer-shell, também sobre outras janelas. Desative para ocultá-la nos dois lugares.',
 			'settings.page.resources.skillsMoved' => 'As Skills foram movidas para ',
 			'settings.page.designSystems.title' => 'Design systems',
 			'settings.page.designSystems.desc' => 'No GSH, são os temas: cores da interface, do terminal e do código num pacote só.',

@@ -5724,8 +5724,8 @@ class Translations$settings$page$resources$en {
 	/// en: 'Agent island'
 	String get agentIsland => 'Agent island';
 
-	/// en: 'Pill at the top of the window with the gorilla: who is working, who is waiting for you, and permission requests you can answer right there.'
-	String get agentIslandDesc => 'Pill at the top of the window with the gorilla: who is working, who is waiting for you, and permission requests you can answer right there.';
+	/// en: 'Pill in the GSH toolbar and, on Linux with layer-shell support, over other windows too. Turn it off to hide it in both places.'
+	String get agentIslandDesc => 'Pill in the GSH toolbar and, on Linux with layer-shell support, over other windows too. Turn it off to hide it in both places.';
 
 	/// en: 'Skills moved to '
 	String get skillsMoved => 'Skills moved to ';
@@ -7390,7 +7390,7 @@ extension on Translations {
 			'settings.page.resources.browser' => 'Built-in browser',
 			'settings.page.resources.browserDesc' => '"Browser" tab in the pane menu (where the platform has an inline webview).',
 			'settings.page.resources.agentIsland' => 'Agent island',
-			'settings.page.resources.agentIslandDesc' => 'Pill at the top of the window with the gorilla: who is working, who is waiting for you, and permission requests you can answer right there.',
+			'settings.page.resources.agentIslandDesc' => 'Pill in the GSH toolbar and, on Linux with layer-shell support, over other windows too. Turn it off to hide it in both places.',
 			'settings.page.resources.skillsMoved' => 'Skills moved to ',
 			'settings.page.designSystems.title' => 'Design systems',
 			'settings.page.designSystems.desc' => 'In GSH these are the themes: interface, terminal and code colors in one package.',

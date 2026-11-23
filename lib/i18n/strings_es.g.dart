@@ -2633,7 +2633,7 @@ class _Translations$settings$page$resources$es extends Translations$settings$pag
 	@override String get browser => 'Navegador integrado';
 	@override String get browserDesc => 'Pestaña "Navegador" en el menú del panel (donde la plataforma tiene webview integrada).';
 	@override String get agentIsland => 'Isla de agentes';
-	@override String get agentIslandDesc => 'Píldora en la parte superior de la ventana con el gorila: quién trabaja, quién te espera y las solicitudes de permiso, que puedes responder ahí mismo.';
+	@override String get agentIslandDesc => 'Píldora en la barra de GSH y, en Linux con soporte de layer-shell, también sobre otras ventanas. Desactívala para ocultarla en ambos lugares.';
 	@override String get skillsMoved => 'Las Skills se movieron a ';
 }
 
@@ -4228,7 +4228,7 @@ extension on TranslationsEs {
 			'settings.page.resources.browser' => 'Navegador integrado',
 			'settings.page.resources.browserDesc' => 'Pestaña "Navegador" en el menú del panel (donde la plataforma tiene webview integrada).',
 			'settings.page.resources.agentIsland' => 'Isla de agentes',
-			'settings.page.resources.agentIslandDesc' => 'Píldora en la parte superior de la ventana con el gorila: quién trabaja, quién te espera y las solicitudes de permiso, que puedes responder ahí mismo.',
+			'settings.page.resources.agentIslandDesc' => 'Píldora en la barra de GSH y, en Linux con soporte de layer-shell, también sobre otras ventanas. Desactívala para ocultarla en ambos lugares.',
 			'settings.page.resources.skillsMoved' => 'Las Skills se movieron a ',
 			'settings.page.designSystems.title' => 'Design systems',
 			'settings.page.designSystems.desc' => 'En GSH son los temas: colores de la interfaz, la terminal y el código en un solo paquete.',

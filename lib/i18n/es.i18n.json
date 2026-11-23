@@ -1717,7 +1717,7 @@
         "browser": "Navegador integrado",
         "browserDesc": "Pestaña \"Navegador\" en el menú del panel (donde la plataforma tiene webview integrada).",
         "agentIsland": "Isla de agentes",
-        "agentIslandDesc": "Píldora en la parte superior de la ventana con el gorila: quién trabaja, quién te espera y las solicitudes de permiso, que puedes responder ahí mismo.",
+        "agentIslandDesc": "Píldora en la barra de GSH y, en Linux con soporte de layer-shell, también sobre otras ventanas. Desactívala para ocultarla en ambos lugares.",
         "skillsMoved": "Las Skills se movieron a "
       },
       "designSystems": {

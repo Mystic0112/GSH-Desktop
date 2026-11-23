@@ -114,14 +114,19 @@ class TranscriptTail {
         // Transcript principal de versões antigas trazia o subagente
         // inline; o do teammate é sidechain do começo ao fim (e marcado).
         if (!isSubagent && o['isSidechain'] == true && team == null) return;
-        _assistant(o['message']);
+        _assistant(
+          o['message'],
+          isApiError:
+              o['isApiErrorMessage'] == true ||
+              o['is_api_error_message'] == true,
+        );
       case 'user':
         if (!isSubagent && o['isSidechain'] == true && team == null) return;
         _user(o);
     }
   }
 
-  void _assistant(Object? msg) {
+  void _assistant(Object? msg, {bool isApiError = false}) {
     if (msg is! Map) return;
     final usage = msg['usage'];
     if (usage is Map) {
@@ -161,7 +166,9 @@ class TranscriptTail {
     if (last is Map && last['type'] == 'tool_use') {
       tool = last['name'] as String? ?? '';
       activity = farmActivityForTool(tool!);
-    } else if (msg['stop_reason'] == 'end_turn') {
+    } else if (isApiError ||
+        msg['stop_reason'] == 'end_turn' ||
+        msg['stop_reason'] == 'stop_sequence') {
       tool = null;
       activity = FarmActivity.idle;
     } else {

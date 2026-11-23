@@ -151,6 +151,9 @@ Future<ChatAccountProbe?> probeClaudeAccount(
   try {
     proc = await Process.start(exe, [
       '-p',
+      '--no-session-persistence',
+      '--settings',
+      '{"disableAllHooks":true}',
       '--input-format',
       'stream-json',
       '--output-format',
